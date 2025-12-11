@@ -1,0 +1,18 @@
+{
+  "isStudent": false,
+  "address": {
+    "street": "123 Main St",
+    "city": "Anytown"
+  },
+  "city": "New York",
+  "hiking": [
+    "reading",
+    "hiking",
+    "coding"
+  ],
+  "名前": "Jone Doe",
+  "test": {
+    "a": 1
+  },
+  "a": "「”１”」"
+}

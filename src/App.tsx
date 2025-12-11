@@ -1,0 +1,11 @@
+import JsonEditor from './JsonEditor';
+
+function App() {
+  return (
+    <div className='App'>
+      <JsonEditor />
+    </div>
+  );
+}
+
+export default App;
