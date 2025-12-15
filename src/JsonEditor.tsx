@@ -13,7 +13,7 @@ import { readTextFile, writeTextFile } from '@tauri-apps/plugin-fs';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 
-// Define JsonEntry component outside JsonEditor to avoid Hooks Rule violation
+// JsonEditorの外でJsonEntryコンポーネントを定義し、フックルールの違反を回避する
 interface JsonEntryProps {
   entryKey: string;
   entryValue: any;
@@ -39,7 +39,7 @@ const JsonEntry: React.FC<JsonEntryProps> = React.memo(
     const isArray = Array.isArray(entryValue);
     const isObject =
       typeof entryValue === 'object' && entryValue !== null && !isArray;
-    const paddingLeft = indent * 20; // Indent by 20px per level
+    const paddingLeft = indent * 20; // インデントはレベルごとに20px
 
     const [currentKey, setCurrentKey] = useState(entryKey);
     const [currentValue, setCurrentValue] = useState(
@@ -49,7 +49,7 @@ const JsonEntry: React.FC<JsonEntryProps> = React.memo(
     );
     const [newArrayItem, setNewArrayItem] = useState('');
 
-    // Only allow key editing for top-level or directly nested object keys
+    // トップレベルまたは直接ネストされたオブジェクトのキーのみ編集を許可
     const canEditKey = indent === 0 || (indent > 0 && isObject);
 
     const commitChanges = () => {
@@ -182,7 +182,7 @@ const JsonEntry: React.FC<JsonEntryProps> = React.memo(
                 }}
                 startIcon={<AddIcon />}
               >
-                Add Item
+                追加
               </Button>
             </Box>
           </Box>
@@ -247,14 +247,14 @@ const JsonEditor: React.FC = () => {
       console.log('Dialog returned path:', selectedPath);
       if (selectedPath && typeof selectedPath === 'string') {
         setFilePath(selectedPath);
-        const content = await readTextFile(selectedPath); // Read content first
+        const content = await readTextFile(selectedPath); // まず内容を読み取る
         console.log(
           'File content read:',
           content ? content.substring(0, 100) : '(empty or null content)'
-        ); // Log first 100 chars
-        setJsonContent(content); // Keep original content in textarea for raw view
+        ); // 最初の100文字を記録する
+        setJsonContent(content); // 生の内容をテキストエリアに保持する
         setError(null);
-        parseAndSetJson(content); // Now parse the content
+        parseAndSetJson(content); // 今すぐ内容を解析する
       } else {
         setFilePath(null);
         setJsonContent('');
@@ -265,7 +265,7 @@ const JsonEditor: React.FC = () => {
         'Error opening or reading file: ' + err.message + '. Path: ' + filePath
       );
       console.error('handleOpenFile error:', err, 'Path:', filePath);
-      setEditableJson({}); // Ensure JSON is cleared on error
+      setEditableJson({}); // エラー時にJSONをクリアすることを保証する
     }
   };
 
@@ -276,12 +276,12 @@ const JsonEditor: React.FC = () => {
       return;
     }
     try {
-      // Ensure we save the currently edited JSON, not just the textarea content
+      // 編集されたJSONを保存し、単にテキストエリアの内容を保存しないようにする
       const contentToSave = JSON.stringify(editableJson, null, 2);
-      await writeTextFile(filePath, contentToSave); // Save editable content
-      setJsonContent(contentToSave); // Update textarea for display consistency
+      await writeTextFile(filePath, contentToSave); // 編集された内容を保存
+      setJsonContent(contentToSave); // 表示の一貫性のためにテキストエリアを更新
       setError(null);
-      alert('File saved successfully!');
+      alert('ファイルが正常に保存されました！');
     } catch (err: any) {
       setError('Error saving file: ' + err.message);
       console.error('Error saving file:', err);
@@ -320,7 +320,7 @@ const JsonEditor: React.FC = () => {
       return;
     }
     try {
-      // Attempt to parse value as JSON, otherwise treat as string
+      // 値をJSONとして解析し、失敗した場合は文字列として扱う
       const parsedValue = JSON.parse(newValue);
       const updatedJson = { ...editableJson, [newKey]: parsedValue };
       updateJsonContentFromEditable(updatedJson);
@@ -333,7 +333,7 @@ const JsonEditor: React.FC = () => {
   const handleUpdateEntry = (key: string, newKey: string, newValue: any) => {
     const updatedJson = { ...editableJson };
     if (key !== newKey) {
-      // If key changed, delete old key and add new one
+      // キーが変更された場合、古いキーを削除して新しいキーを追加する
       delete updatedJson[key];
       updatedJson[newKey] = newValue;
     } else {
@@ -392,7 +392,7 @@ const JsonEditor: React.FC = () => {
       </Typography>
       <Box sx={{ mb: 2 }}>
         <Button variant='contained' onClick={handleOpenFile} sx={{ mr: 2 }}>
-          Open JSON File
+          開く
         </Button>
         <Button
           variant='contained'
@@ -400,7 +400,7 @@ const JsonEditor: React.FC = () => {
           onClick={handleSaveFile}
           disabled={!filePath}
         >
-          Save JSON File
+          保存
         </Button>
       </Box>
       {error && (
@@ -435,7 +435,7 @@ const JsonEditor: React.FC = () => {
           <TextField
             variant='outlined'
             size='small'
-            placeholder='New Key'
+            placeholder='新しいキー'
             value={newEntryKey}
             onChange={(e) => setNewEntryKey(e.target.value)}
             sx={{
@@ -450,7 +450,7 @@ const JsonEditor: React.FC = () => {
           <TextField
             variant='outlined'
             size='small'
-            placeholder='New Value (e.g., "string", 123, [1, 2], {"a": 1})'
+            placeholder='新しい値（例："文字列", 123, [1, 2], {"a": 1}）'
             value={newEntryValue}
             onChange={(e) => setNewEntryValue(e.target.value)}
             sx={{
@@ -468,18 +468,18 @@ const JsonEditor: React.FC = () => {
             }}
             startIcon={<AddIcon />}
           >
-            Add New Entry
+            新しいエントリを追加
           </Button>
         </Box>
       </Box>
-      {/* This textarea is kept for debugging/raw content view, but the primary interaction is above */}
+      {/* このテキストエリアはデバッグ/生のコンテンツ表示用に保持されていますが、主な操作は上記で行います */}
       <Typography variant='h6' sx={{ mt: 4 }}>
-        Raw JSON Content
+        生のJSON内容
       </Typography>
       <TextareaAutosize
         minRows={10}
         maxRows={20}
-        placeholder='Raw JSON content (for debugging/direct editing)'
+        placeholder='デバッグ/直接編集用の生のJSON内容'
         value={jsonContent}
         onChange={(e) => {
           setJsonContent(e.target.value);
